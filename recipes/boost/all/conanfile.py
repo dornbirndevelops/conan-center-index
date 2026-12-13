@@ -2094,6 +2094,11 @@ class BoostConan(ConanFile):
                 if self._shared:
                     self.cpp_info.components["process"].defines.append("BOOST_PROCESS_DYN_LINK")
 
+            if Version(self.version) >= "1.85.0" and not self.options.without_charconv:
+                if self.settings.compiler == "gcc" and self.settings.arch in ("x86", "x86_64"):
+                    # charconv links quadmath when __float128 is available
+                    # https://github.com/boostorg/charconv/blob/boost-1.85.0/build/Jamfile#L24
+                    self.cpp_info.components["charconv"].system_libs.append("quadmath")
 
             if is_msvc(self) or self._is_clang_cl:
                 # https://github.com/conan-community/conan-boost/issues/127#issuecomment-404750974
